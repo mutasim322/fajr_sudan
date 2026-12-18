@@ -1,14 +1,39 @@
-- name: Setup assets and icon
-  script: |
-    mkdir -p assets/images
-    if [ -f header.png ]; then cp header.png assets/images/header.png; fi
-    if [ -f app_icon1.png ]; then cp app_icon1.png app_icon.png; fi
-    cat > flutter_launcher_icons.yaml << 'ICONEOF'
-    flutter_launcher_icons:
-      android: "launcher_icon"
-      ios: false
-      image_path: "app_icon.png"
-      min_sdk_android: 21
-      adaptive_icon_background: "#FFFFFF"
-      adaptive_icon_foreground: "app_icon.png"
-    ICONEOF
+workflows:
+  android-build:
+    name: Build Fajr Sudan APK
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+    scripts:
+      - name: Create Flutter project
+        script: flutter create --org com.fajrsudan --project-name fajr_sudan .
+      - name: Add internet permission
+        script: |
+          perl -i -pe 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
+      - name: Setup assets and icon
+        script: |
+          mkdir -p assets/images
+          if [ -f header.png ]; then cp header.png assets/images/header.png; fi
+          if [ -f app_icon1.png ]; then cp app_icon1.png app_icon.png; fi
+          cat > flutter_launcher_icons.yaml << 'ICONEOF'
+          flutter_launcher_icons:
+            android: "launcher_icon"
+            ios: false
+            image_path: "app_icon.png"
+            min_sdk_android: 21
+          ICONEOF
+      - name: Generate part 1
+        script: bash script_part1.sh
+      - name: Generate part 2
+        script: bash script_part2.sh
+      - name: Get Flutter packages
+        script: |
+          flutter pub add flutter_launcher_icons:^0.14.4 --dev
+          flutter pub get
+      - name: Generate icons
+        script: dart run flutter_launcher_icons
+      - name: Build APK
+        script: flutter build apk --release
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
