@@ -39,12 +39,23 @@ class _WeatherBarState extends State<WeatherBar> {
 
   @override
   Widget build(BuildContext context) {
-    const white = TextStyle(color: Colors.white);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF1E3A5F) : Colors.white;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final cardColor = isDark ? Colors.white.withValues(alpha: 0.12) : const Color(0xFFF0F4F8);
+
     return Container(
       height: 76,
       width: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(colors: [Color(0xFF1565C0), Color(0xFF42A5F5)]),
+      decoration: BoxDecoration(
+        color: bgColor,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: _data == null
           ? Center(
@@ -54,12 +65,12 @@ class _WeatherBarState extends State<WeatherBar> {
                         setState(() => _failed = false);
                         _load();
                       },
-                      child: const Text('تعذّر تحميل الطقس - اضغط للمحاولة', style: white),
+                      child: Text('تعذّر تحميل الطقس - اضغط للمحاولة', style: TextStyle(color: textColor)),
                     )
-                  : const SizedBox(
+                  : SizedBox(
                       width: 22,
                       height: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: kRed),
                     ),
             )
           : ListView.builder(
@@ -74,15 +85,15 @@ class _WeatherBarState extends State<WeatherBar> {
                   width: 88,
                   margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
+                    color: cardColor,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(kCities[i].name, style: white.copyWith(fontWeight: FontWeight.bold, fontSize: 13)),
+                      Text(kCities[i].name, style: TextStyle(color: textColor, fontWeight: FontWeight.bold, fontSize: 13)),
                       const SizedBox(height: 2),
-                      Text('${weatherIcon(code)} ${t ?? '--'}°', style: white.copyWith(fontSize: 16)),
+                      Text('${weatherIcon(code)} ${t ?? '--'}°', style: TextStyle(color: textColor, fontSize: 16)),
                     ],
                   ),
                 ).animate().fadeIn(delay: (i * 50).ms, duration: 400.ms).slideX(begin: 0.3, end: 0);
@@ -329,6 +340,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../core/utils.dart';
 import '../data/cache/cache_manager.dart';
 import '../data/models/post.dart';
@@ -361,6 +373,63 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
     if (mounted) setState(() => _bookmarked = !_bookmarked);
   }
 
+  Future<void> _shareTo(String platform) async {
+    final url = widget.post.link ?? 'https://www.fajrsudannews.com/?p=${widget.post.id}';
+    final title = widget.post.title;
+    final encodedUrl = Uri.encodeComponent(url);
+    final encodedTitle = Uri.encodeComponent(title);
+
+    String shareUrl = '';
+    switch (platform) {
+      case 'whatsapp':
+        shareUrl = 'https://wa.me/?text=$encodedTitle%20$encodedUrl';
+        break;
+      case 'facebook':
+        shareUrl = 'https://www.facebook.com/sharer/sharer.php?u=$encodedUrl';
+        break;
+      case 'twitter':
+        shareUrl = 'https://twitter.com/intent/tweet?text=$encodedTitle&url=$encodedUrl';
+        break;
+      case 'telegram':
+        shareUrl = 'https://t.me/share/url?url=$encodedUrl&text=$encodedTitle';
+        break;
+      default:
+        Share.share('$title\n$url');
+        return;
+    }
+    final uri = Uri.parse(shareUrl);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  Widget _shareButton({
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(50),
+      child: Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: 0.4),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Icon(icon, color: Colors.white, size: 24),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -370,13 +439,6 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
           IconButton(
             icon: Icon(_bookmarked ? Icons.bookmark : Icons.bookmark_border),
             onPressed: _toggleBookmark,
-          ),
-          IconButton(
-            icon: const Icon(Icons.share),
-            onPressed: () {
-              final url = widget.post.link ?? 'https://www.fajrsudannews.com/?p=${widget.post.id}';
-              Share.share('${widget.post.title}\n$url');
-            },
           ),
         ],
       ),
@@ -403,6 +465,44 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                 Text(fmtDate(widget.post.date), style: const TextStyle(color: Colors.grey)),
                 const Divider(height: 28),
                 HtmlWidget(widget.post.content, textStyle: const TextStyle(fontSize: 17, height: 1.9)),
+                const SizedBox(height: 24),
+                Center(
+                  child: Column(
+                    children: [
+                      const Text('شارك المقال', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _shareButton(
+                            icon: Icons.chat,
+                            color: const Color(0xFF25D366),
+                            onTap: () => _shareTo('whatsapp'),
+                          ),
+                          const SizedBox(width: 14),
+                          _shareButton(
+                            icon: Icons.facebook,
+                            color: const Color(0xFF1877F2),
+                            onTap: () => _shareTo('facebook'),
+                          ),
+                          const SizedBox(width: 14),
+                          _shareButton(
+                            icon: Icons.close,
+                            color: const Color(0xFF1DA1F2),
+                            onTap: () => _shareTo('twitter'),
+                          ),
+                          const SizedBox(width: 14),
+                          _shareButton(
+                            icon: Icons.send,
+                            color: const Color(0xFF0088CC),
+                            onTap: () => _shareTo('telegram'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
               ],
             ),
           ).animate().fadeIn(duration: 500.ms).slideY(begin: 0.05, end: 0),
@@ -566,7 +666,24 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('فجر السودان', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22)),
+        flexibleSpace: FlexibleSpaceBar(
+          background: Image.asset(
+            'assets/images/header.png',
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Container(color: kRed),
+          ),
+        ),
+        title: const Text(
+          'فجر السودان',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 22,
+            color: Colors.white,
+            shadows: [
+              Shadow(offset: Offset(0, 1), blurRadius: 4, color: Colors.black54),
+            ],
+          ),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
