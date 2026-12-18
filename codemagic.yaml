@@ -8,6 +8,9 @@ workflows:
     scripts:
       - name: Create Flutter project
         script: flutter create --org com.fajrsudan --project-name fajr_sudan .
+      - name: Add internet permission
+        script: |
+          sed -i '/<application/i \    <uses-permission android:name="android.permission.INTERNET"/>' android/app/src/main/AndroidManifest.xml
       - name: Generate part 1
         script: bash script_part1.sh
       - name: Generate part 2
