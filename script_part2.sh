@@ -104,85 +104,213 @@ class _WeatherBarState extends State<WeatherBar> {
 }
 EOF
 
-cat > lib/widgets/post_card.dart << 'EOF'
+cat > lib/widgets/featured_card.dart << 'EOF'
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import '../core/utils.dart';
 import '../data/models/post.dart';
 import '../screens/post_details_screen.dart';
 
-class PostCard extends StatelessWidget {
+class FeaturedCard extends StatelessWidget {
   final Post post;
   final String heroTag;
-  final int index;
 
-  const PostCard({super.key, required this.post, required this.heroTag, required this.index});
+  const FeaturedCard({super.key, required this.post, required this.heroTag});
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.push(
-          context,
-          PageRouteBuilder(
-            transitionDuration: const Duration(milliseconds: 350),
-            pageBuilder: (_, __, ___) => PostDetailsScreen(post: post, heroTag: heroTag),
-            transitionsBuilder: (_, a, __, child) => FadeTransition(
-              opacity: a,
-              child: SlideTransition(
-                position: Tween<Offset>(begin: const Offset(0, 0.06), end: Offset.zero)
-                    .animate(CurvedAnimation(parent: a, curve: Curves.easeOut)),
-                child: child,
-              ),
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        PageRouteBuilder(
+          transitionDuration: const Duration(milliseconds: 350),
+          pageBuilder: (_, __, ___) => PostDetailsScreen(post: post, heroTag: heroTag),
+          transitionsBuilder: (_, a, __, child) => FadeTransition(
+            opacity: a,
+            child: SlideTransition(
+              position: Tween<Offset>(begin: const Offset(0, 0.06), end: Offset.zero)
+                  .animate(CurvedAnimation(parent: a, curve: Curves.easeOut)),
+              child: child,
             ),
           ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(
           children: [
-            if (post.image != null)
-              Hero(
-                tag: heroTag,
-                child: AspectRatio(
-                  aspectRatio: 16 / 9,
-                  child: CachedNetworkImage(
-                    imageUrl: post.image!,
-                    fit: BoxFit.cover,
-                    placeholder: (_, __) => Container(color: Colors.grey.shade300),
-                    errorWidget: (_, __, ___) => Container(
-                      color: Colors.grey.shade300,
-                      child: const Icon(Icons.image_not_supported),
-                    ),
+            AspectRatio(
+              aspectRatio: 16 / 10,
+              child: post.image != null
+                  ? Hero(
+                      tag: heroTag,
+                      child: CachedNetworkImage(
+                        imageUrl: post.image!,
+                        fit: BoxFit.cover,
+                        placeholder: (_, __) => Container(color: Colors.grey.shade300),
+                        errorWidget: (_, __, ___) => Container(
+                          color: Colors.grey.shade300,
+                          child: const Icon(Icons.image_not_supported),
+                        ),
+                      ),
+                    )
+                  : Container(color: Colors.grey.shade300),
+            ),
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.75),
+                    ],
+                    stops: const [0.4, 1.0],
                   ),
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.all(14),
+            ),
+            Positioned(
+              bottom: 14,
+              right: 14,
+              left: 14,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(post.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, height: 1.5)),
-                  if (post.excerpt.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      post.excerpt,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, color: Colors.grey, height: 1.6),
+                  Text(
+                    post.title,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      height: 1.4,
                     ),
-                  ],
-                  const SizedBox(height: 8),
-                  Text(fmtDate(post.date), style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      const Icon(Icons.access_time, color: Colors.white70, size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        fmtDate(post.date),
+                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
           ],
         ),
       ),
-    ).animate().fadeIn(delay: ((index % 10) * 60).ms, duration: 450.ms).slideY(begin: 0.08, end: 0);
+    );
+  }
+}
+EOF
+
+cat > lib/widgets/side_post_item.dart << 'EOF'
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import '../core/utils.dart';
+import '../data/models/post.dart';
+import '../screens/post_details_screen.dart';
+
+class SidePostItem extends StatelessWidget {
+  final Post post;
+  final String heroTag;
+
+  const SidePostItem({super.key, required this.post, required this.heroTag});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => Navigator.push(
+        context,
+        PageRouteBuilder(
+          transitionDuration: const Duration(milliseconds: 350),
+          pageBuilder: (_, __, ___) => PostDetailsScreen(post: post, heroTag: heroTag),
+          transitionsBuilder: (_, a, __, child) => FadeTransition(
+            opacity: a,
+            child: SlideTransition(
+              position: Tween<Offset>(begin: const Offset(0, 0.06), end: Offset.zero)
+                  .animate(CurvedAnimation(parent: a, curve: Curves.easeOut)),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    post.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      height: 1.4,
+                    ),
+                  ),
+                  if (post.excerpt.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      post.excerpt,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Colors.grey,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      const Icon(Icons.access_time, size: 13, color: Colors.grey),
+                      const SizedBox(width: 4),
+                      Text(
+                        fmtDate(post.date),
+                        style: const TextStyle(fontSize: 12, color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            if (post.image != null)
+              Hero(
+                tag: heroTag,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: CachedNetworkImage(
+                    imageUrl: post.image!,
+                    width: 100,
+                    height: 100,
+                    fit: BoxFit.cover,
+                    placeholder: (_, __) => Container(color: Colors.grey.shade300),
+                    errorWidget: (_, __, ___) => Container(
+                      color: Colors.grey.shade300,
+                      child: const Icon(Icons.image_not_supported, size: 20),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
 EOF
@@ -192,7 +320,8 @@ import 'package:flutter/material.dart';
 import '../data/api/api_client.dart';
 import '../data/cache/cache_manager.dart';
 import '../data/models/post.dart';
-import 'post_card.dart';
+import 'featured_card.dart';
+import 'side_post_item.dart';
 
 class PostList extends StatefulWidget {
   final String tab;
@@ -321,11 +450,29 @@ class _PostListState extends State<PostList> with AutomaticKeepAliveClientMixin 
             }
             return const SizedBox(height: 20);
           }
-          return PostCard(
-            key: ValueKey('${widget.tab}_${_items[i].id}'),
-            post: _items[i],
-            heroTag: 'img_${widget.tab}_${_items[i].id}',
-            index: i,
+
+          // أول خبر يظهر كخبر رئيسي كبير
+          if (i == 0) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: FeaturedCard(
+                post: _items[0],
+                heroTag: 'feat_${widget.tab}_${_items[0].id}',
+              ),
+            );
+          }
+
+          // باقي الأخبار كقائمة جانبية
+          final post = _items[i];
+          return Column(
+            children: [
+              SidePostItem(
+                key: ValueKey('${widget.tab}_${post.id}'),
+                post: post,
+                heroTag: 'side_${widget.tab}_${post.id}',
+              ),
+              const Divider(height: 1, thickness: 0.5),
+            ],
           );
         },
       ),
@@ -390,6 +537,9 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
       case 'twitter':
         shareUrl = 'https://twitter.com/intent/tweet?text=$encodedTitle&url=$encodedUrl';
         break;
+      case 'instagram':
+        await Share.share('$title\n$url');
+        return;
       case 'telegram':
         shareUrl = 'https://t.me/share/url?url=$encodedUrl&text=$encodedTitle';
         break;
@@ -406,26 +556,28 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
   Widget _shareButton({
     required IconData icon,
     required Color color,
+    required String name,
     required VoidCallback onTap,
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(50),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
-        width: 48,
-        height: 48,
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.4),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: 22),
+            const SizedBox(width: 8),
+            Text(name, style: TextStyle(color: color, fontWeight: FontWeight.bold)),
           ],
         ),
-        child: Icon(icon, color: Colors.white, size: 24),
       ),
     );
   }
@@ -471,33 +623,39 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                     children: [
                       const Text('شارك المقال', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _shareButton(
-                            icon: Icons.chat,
-                            color: const Color(0xFF25D366),
-                            onTap: () => _shareTo('whatsapp'),
-                          ),
-                          const SizedBox(width: 14),
-                          _shareButton(
-                            icon: Icons.facebook,
-                            color: const Color(0xFF1877F2),
-                            onTap: () => _shareTo('facebook'),
-                          ),
-                          const SizedBox(width: 14),
-                          _shareButton(
-                            icon: Icons.close,
-                            color: const Color(0xFF1DA1F2),
-                            onTap: () => _shareTo('twitter'),
-                          ),
-                          const SizedBox(width: 14),
-                          _shareButton(
-                            icon: Icons.send,
-                            color: const Color(0xFF0088CC),
-                            onTap: () => _shareTo('telegram'),
-                          ),
-                        ],
+                      _shareButton(
+                        icon: Icons.chat,
+                        color: const Color(0xFF25D366),
+                        name: 'واتساب',
+                        onTap: () => _shareTo('whatsapp'),
+                      ),
+                      const SizedBox(height: 8),
+                      _shareButton(
+                        icon: Icons.facebook,
+                        color: const Color(0xFF1877F2),
+                        name: 'فيسبوك',
+                        onTap: () => _shareTo('facebook'),
+                      ),
+                      const SizedBox(height: 8),
+                      _shareButton(
+                        icon: Icons.close,
+                        color: const Color(0xFF1DA1F2),
+                        name: 'تويتر (X)',
+                        onTap: () => _shareTo('twitter'),
+                      ),
+                      const SizedBox(height: 8),
+                      _shareButton(
+                        icon: Icons.camera_alt,
+                        color: const Color(0xFFE1306C),
+                        name: 'إنستغرام',
+                        onTap: () => _shareTo('instagram'),
+                      ),
+                      const SizedBox(height: 8),
+                      _shareButton(
+                        icon: Icons.send,
+                        color: const Color(0xFF0088CC),
+                        name: 'تليجرام',
+                        onTap: () => _shareTo('telegram'),
                       ),
                     ],
                   ),
@@ -517,7 +675,7 @@ cat > lib/screens/search_screen.dart << 'EOF'
 import 'package:flutter/material.dart';
 import '../data/api/api_client.dart';
 import '../data/models/post.dart';
-import '../widgets/post_card.dart';
+import '../widgets/side_post_item.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -578,10 +736,9 @@ class _SearchScreenState extends State<SearchScreen> {
               : ListView.builder(
                   padding: const EdgeInsets.all(12),
                   itemCount: _results.length,
-                  itemBuilder: (c, i) => PostCard(
+                  itemBuilder: (c, i) => SidePostItem(
                     post: _results[i],
                     heroTag: 'search_${_results[i].id}',
-                    index: i,
                   ),
                 ),
     );
@@ -593,7 +750,7 @@ cat > lib/screens/bookmarks_screen.dart << 'EOF'
 import 'package:flutter/material.dart';
 import '../data/cache/cache_manager.dart';
 import '../data/models/post.dart';
-import '../widgets/post_card.dart';
+import '../widgets/side_post_item.dart';
 
 class BookmarksScreen extends StatefulWidget {
   const BookmarksScreen({super.key});
@@ -626,10 +783,9 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
               : ListView.builder(
                   padding: const EdgeInsets.all(12),
                   itemCount: _bookmarks!.length,
-                  itemBuilder: (c, i) => PostCard(
+                  itemBuilder: (c, i) => SidePostItem(
                     post: _bookmarks![i],
                     heroTag: 'bm_${_bookmarks![i].id}',
-                    index: i,
                   ),
                 ),
     );
@@ -702,9 +858,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       body: Column(
         children: [
           const WeatherBar(),
-          Material(
-            color: Theme.of(context).cardColor,
-            elevation: 1,
+          Container(
+            decoration: BoxDecoration(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
             child: TabBar(
               controller: _tc,
               isScrollable: true,
