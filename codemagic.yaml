@@ -29,10 +29,10 @@ workflows:
         script: bash script_part2.sh
       - name: Get Flutter packages
         script: |
-          flutter pub add flutter_launcher_icons --dev
+          flutter pub add flutter_launcher_icons:^0.14.4 --dev
           flutter pub get
       - name: Generate icons
-        script: flutter pub run flutter_launcher_icons:main
+        script: dart run flutter_launcher_icons
       - name: Build APK
         script: flutter build apk --release
     artifacts:
