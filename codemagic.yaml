@@ -1,11 +1,15 @@
 workflows:
   android-build:
-    name: Build Android APK
+    name: Build Fajr Sudan APK
     max_build_duration: 60
     instance_type: mac_mini_m2
     environment:
       flutter: stable
     scripts:
+      - name: Generate project files
+        script: |
+          flutter create --org com.fajrsudan --project-name fajr_sudan .
+          bash build_script.sh
       - name: Get Flutter packages
         script: flutter pub get
       - name: Build APK
