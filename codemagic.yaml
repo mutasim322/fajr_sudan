@@ -6,10 +6,12 @@ workflows:
     environment:
       flutter: stable
     scripts:
-      - name: Generate project files
-        script: |
-          flutter create --org com.fajrsudan --project-name fajr_sudan .
-          bash build_script.sh
+      - name: Create Flutter project
+        script: flutter create --org com.fajrsudan --project-name fajr_sudan .
+      - name: Generate part 1
+        script: bash script_part1.sh
+      - name: Generate part 2
+        script: bash script_part2.sh
       - name: Get Flutter packages
         script: flutter pub get
       - name: Build APK
