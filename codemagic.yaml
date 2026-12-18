@@ -16,7 +16,6 @@ workflows:
           mkdir -p assets/images
           if [ -f header.png ]; then cp header.png assets/images/header.png; fi
           if [ -f app_icon.png ]; then cp app_icon.png app_icon.png; fi
-          flutter pub add flutter_launcher_icons --dev
           cat > flutter_launcher_icons.yaml << 'ICONEOF'
           flutter_launcher_icons:
             android: "launcher_icon"
@@ -28,10 +27,12 @@ workflows:
         script: bash script_part1.sh
       - name: Generate part 2
         script: bash script_part2.sh
+      - name: Get Flutter packages
+        script: |
+          flutter pub add flutter_launcher_icons --dev
+          flutter pub get
       - name: Generate icons
         script: dart run flutter_launcher_icons
-      - name: Get Flutter packages
-        script: flutter pub get
       - name: Build APK
         script: flutter build apk --release
     artifacts:
