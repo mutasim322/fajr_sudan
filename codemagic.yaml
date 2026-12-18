@@ -32,7 +32,7 @@ workflows:
           flutter pub add flutter_launcher_icons --dev
           flutter pub get
       - name: Generate icons
-        script: dart run flutter_launcher_icons
+        script: flutter pub run flutter_launcher_icons:main
       - name: Build APK
         script: flutter build apk --release
     artifacts:
