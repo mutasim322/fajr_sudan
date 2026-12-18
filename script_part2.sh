@@ -175,32 +175,37 @@ class FeaturedCard extends StatelessWidget {
               bottom: 14,
               right: 14,
               left: 14,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    post.title,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      const Icon(Icons.access_time, color: Colors.white70, size: 14),
-                      const SizedBox(width: 4),
-                      Text(
-                        fmtDate(post.date),
-                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      post.title,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        height: 1.4,
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          fmtDate(post.date),
+                          style: const TextStyle(color: Colors.white70, fontSize: 12),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(Icons.access_time, color: Colors.white70, size: 14),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -244,70 +249,77 @@ class SidePostItem extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    post.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      height: 1.4,
-                    ),
-                  ),
-                  if (post.excerpt.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      post.excerpt,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey,
-                        height: 1.5,
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (post.image != null) ...[
+                Hero(
+                  tag: heroTag,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: CachedNetworkImage(
+                      imageUrl: post.image!,
+                      width: 100,
+                      height: 100,
+                      fit: BoxFit.cover,
+                      placeholder: (_, __) => Container(color: Colors.grey.shade300),
+                      errorWidget: (_, __, ___) => Container(
+                        color: Colors.grey.shade300,
+                        child: const Icon(Icons.image_not_supported, size: 20),
                       ),
-                    ),
-                  ],
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      const Icon(Icons.access_time, size: 13, color: Colors.grey),
-                      const SizedBox(width: 4),
-                      Text(
-                        fmtDate(post.date),
-                        style: const TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            if (post.image != null)
-              Hero(
-                tag: heroTag,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: CachedNetworkImage(
-                    imageUrl: post.image!,
-                    width: 100,
-                    height: 100,
-                    fit: BoxFit.cover,
-                    placeholder: (_, __) => Container(color: Colors.grey.shade300),
-                    errorWidget: (_, __, ___) => Container(
-                      color: Colors.grey.shade300,
-                      child: const Icon(Icons.image_not_supported, size: 20),
                     ),
                   ),
                 ),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      post.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        height: 1.4,
+                      ),
+                    ),
+                    if (post.excerpt.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        post.excerpt,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.right,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Colors.grey,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          fmtDate(post.date),
+                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(Icons.access_time, size: 13, color: Colors.grey),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -451,7 +463,6 @@ class _PostListState extends State<PostList> with AutomaticKeepAliveClientMixin 
             return const SizedBox(height: 20);
           }
 
-          // أول خبر يظهر كخبر رئيسي كبير
           if (i == 0) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 16),
@@ -462,7 +473,6 @@ class _PostListState extends State<PostList> with AutomaticKeepAliveClientMixin 
             );
           }
 
-          // باقي الأخبار كقائمة جانبية
           final post = _items[i];
           return Column(
             children: [
@@ -475,475 +485,6 @@ class _PostListState extends State<PostList> with AutomaticKeepAliveClientMixin 
             ],
           );
         },
-      ),
-    );
-  }
-}
-EOF
-
-cat > lib/screens/post_details_screen.dart << 'EOF'
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
-import '../core/utils.dart';
-import '../data/cache/cache_manager.dart';
-import '../data/models/post.dart';
-
-class PostDetailsScreen extends StatefulWidget {
-  final Post post;
-  final String heroTag;
-  const PostDetailsScreen({super.key, required this.post, required this.heroTag});
-  @override
-  State<PostDetailsScreen> createState() => _PostDetailsScreenState();
-}
-
-class _PostDetailsScreenState extends State<PostDetailsScreen> {
-  bool _bookmarked = false;
-
-  @override
-  void initState() {
-    super.initState();
-    CacheManager.isBookmarked(widget.post.id).then((v) {
-      if (mounted) setState(() => _bookmarked = v);
-    });
-  }
-
-  Future<void> _toggleBookmark() async {
-    if (_bookmarked) {
-      await CacheManager.removeBookmark(widget.post.id);
-    } else {
-      await CacheManager.addBookmark(widget.post);
-    }
-    if (mounted) setState(() => _bookmarked = !_bookmarked);
-  }
-
-  Future<void> _shareTo(String platform) async {
-    final url = widget.post.link ?? 'https://www.fajrsudannews.com/?p=${widget.post.id}';
-    final title = widget.post.title;
-    final encodedUrl = Uri.encodeComponent(url);
-    final encodedTitle = Uri.encodeComponent(title);
-
-    String shareUrl = '';
-    switch (platform) {
-      case 'whatsapp':
-        shareUrl = 'https://wa.me/?text=$encodedTitle%20$encodedUrl';
-        break;
-      case 'facebook':
-        shareUrl = 'https://www.facebook.com/sharer/sharer.php?u=$encodedUrl';
-        break;
-      case 'twitter':
-        shareUrl = 'https://twitter.com/intent/tweet?text=$encodedTitle&url=$encodedUrl';
-        break;
-      case 'instagram':
-        await Share.share('$title\n$url');
-        return;
-      case 'telegram':
-        shareUrl = 'https://t.me/share/url?url=$encodedUrl&text=$encodedTitle';
-        break;
-      default:
-        Share.share('$title\n$url');
-        return;
-    }
-    final uri = Uri.parse(shareUrl);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
-
-  Widget _shareButton({
-    required IconData icon,
-    required Color color,
-    required String name,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: color, size: 22),
-            const SizedBox(width: 8),
-            Text(name, style: TextStyle(color: color, fontWeight: FontWeight.bold)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('فجر السودان'),
-        actions: [
-          IconButton(
-            icon: Icon(_bookmarked ? Icons.bookmark : Icons.bookmark_border),
-            onPressed: _toggleBookmark,
-          ),
-        ],
-      ),
-      body: ListView(
-        children: [
-          if (widget.post.image != null)
-            Hero(
-              tag: widget.heroTag,
-              child: CachedNetworkImage(
-                imageUrl: widget.post.image!,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                placeholder: (_, __) => Container(height: 220, color: Colors.grey.shade300),
-                errorWidget: (_, __, ___) => const SizedBox.shrink(),
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(widget.post.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, height: 1.5)),
-                const SizedBox(height: 8),
-                Text(fmtDate(widget.post.date), style: const TextStyle(color: Colors.grey)),
-                const Divider(height: 28),
-                HtmlWidget(widget.post.content, textStyle: const TextStyle(fontSize: 17, height: 1.9)),
-                const SizedBox(height: 24),
-                Center(
-                  child: Column(
-                    children: [
-                      const Text('شارك المقال', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 12),
-                      _shareButton(
-                        icon: Icons.chat,
-                        color: const Color(0xFF25D366),
-                        name: 'واتساب',
-                        onTap: () => _shareTo('whatsapp'),
-                      ),
-                      const SizedBox(height: 8),
-                      _shareButton(
-                        icon: Icons.facebook,
-                        color: const Color(0xFF1877F2),
-                        name: 'فيسبوك',
-                        onTap: () => _shareTo('facebook'),
-                      ),
-                      const SizedBox(height: 8),
-                      _shareButton(
-                        icon: Icons.close,
-                        color: const Color(0xFF1DA1F2),
-                        name: 'تويتر (X)',
-                        onTap: () => _shareTo('twitter'),
-                      ),
-                      const SizedBox(height: 8),
-                      _shareButton(
-                        icon: Icons.camera_alt,
-                        color: const Color(0xFFE1306C),
-                        name: 'إنستغرام',
-                        onTap: () => _shareTo('instagram'),
-                      ),
-                      const SizedBox(height: 8),
-                      _shareButton(
-                        icon: Icons.send,
-                        color: const Color(0xFF0088CC),
-                        name: 'تليجرام',
-                        onTap: () => _shareTo('telegram'),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-              ],
-            ),
-          ).animate().fadeIn(duration: 500.ms).slideY(begin: 0.05, end: 0),
-        ],
-      ),
-    );
-  }
-}
-EOF
-
-cat > lib/screens/search_screen.dart << 'EOF'
-import 'package:flutter/material.dart';
-import '../data/api/api_client.dart';
-import '../data/models/post.dart';
-import '../widgets/side_post_item.dart';
-
-class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
-  @override
-  State<SearchScreen> createState() => _SearchScreenState();
-}
-
-class _SearchScreenState extends State<SearchScreen> {
-  final _ctrl = TextEditingController();
-  final List<Post> _results = [];
-  bool _loading = false;
-  bool _searched = false;
-
-  Future<void> _search() async {
-    final q = _ctrl.text.trim();
-    if (q.isEmpty) return;
-    setState(() {
-      _loading = true;
-      _searched = true;
-      _results.clear();
-    });
-    try {
-      final list = await ApiClient.getPosts(tab: '', page: 1, search: q);
-      if (!mounted) return;
-      setState(() {
-        _results.addAll(list);
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _loading = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: TextField(
-          controller: _ctrl,
-          autofocus: true,
-          style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(
-            hintText: 'ابحث عن خبر...',
-            hintStyle: TextStyle(color: Colors.white70),
-            border: InputBorder.none,
-          ),
-          onSubmitted: (_) => _search(),
-        ),
-        actions: [
-          IconButton(icon: const Icon(Icons.search), onPressed: _search),
-        ],
-      ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _results.isEmpty && _searched
-              ? const Center(child: Text('لا توجد نتائج'))
-              : ListView.builder(
-                  padding: const EdgeInsets.all(12),
-                  itemCount: _results.length,
-                  itemBuilder: (c, i) => SidePostItem(
-                    post: _results[i],
-                    heroTag: 'search_${_results[i].id}',
-                  ),
-                ),
-    );
-  }
-}
-EOF
-
-cat > lib/screens/bookmarks_screen.dart << 'EOF'
-import 'package:flutter/material.dart';
-import '../data/cache/cache_manager.dart';
-import '../data/models/post.dart';
-import '../widgets/side_post_item.dart';
-
-class BookmarksScreen extends StatefulWidget {
-  const BookmarksScreen({super.key});
-  @override
-  State<BookmarksScreen> createState() => _BookmarksScreenState();
-}
-
-class _BookmarksScreenState extends State<BookmarksScreen> {
-  List<Post>? _bookmarks;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final list = await CacheManager.getBookmarks();
-    if (mounted) setState(() => _bookmarks = list);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('الأخبار المحفوظة')),
-      body: _bookmarks == null
-          ? const Center(child: CircularProgressIndicator())
-          : _bookmarks!.isEmpty
-              ? const Center(child: Text('لا توجد أخبار محفوظة'))
-              : ListView.builder(
-                  padding: const EdgeInsets.all(12),
-                  itemCount: _bookmarks!.length,
-                  itemBuilder: (c, i) => SidePostItem(
-                    post: _bookmarks![i],
-                    heroTag: 'bm_${_bookmarks![i].id}',
-                  ),
-                ),
-    );
-  }
-}
-EOF
-
-cat > lib/screens/home_screen.dart << 'EOF'
-import 'package:flutter/material.dart';
-import '../core/constants.dart';
-import '../widgets/post_list.dart';
-import '../widgets/weather_bar.dart';
-import 'bookmarks_screen.dart';
-import 'search_screen.dart';
-
-class HomeScreen extends StatefulWidget {
-  final bool darkMode;
-  final VoidCallback onToggleTheme;
-  const HomeScreen({super.key, required this.darkMode, required this.onToggleTheme});
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
-  late final TabController _tc = TabController(length: kTabs.length, vsync: this);
-
-  @override
-  void dispose() {
-    _tc.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        flexibleSpace: FlexibleSpaceBar(
-          background: Image.asset(
-            'assets/images/header.png',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: kRed),
-          ),
-        ),
-        title: const Text(
-          'فجر السودان',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 22,
-            color: Colors.white,
-            shadows: [
-              Shadow(offset: Offset(0, 1), blurRadius: 4, color: Colors.black54),
-            ],
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SearchScreen())),
-          ),
-          IconButton(
-            icon: const Icon(Icons.bookmark),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BookmarksScreen())),
-          ),
-          IconButton(
-            icon: Icon(widget.darkMode ? Icons.light_mode : Icons.dark_mode),
-            onPressed: widget.onToggleTheme,
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          const WeatherBar(),
-          Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).scaffoldBackgroundColor,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: TabBar(
-              controller: _tc,
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              labelColor: kRed,
-              unselectedLabelColor: Colors.grey,
-              indicatorColor: kRed,
-              labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-              tabs: kTabs.map((t) => Tab(text: t)).toList(),
-            ),
-          ),
-          Expanded(
-            child: TabBarView(
-              controller: _tc,
-              children: kTabs.map((t) => PostList(tab: t)).toList(),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-EOF
-
-cat > lib/main.dart << 'EOF'
-import 'package:flutter/material.dart';
-import 'core/theme.dart';
-import 'data/cache/cache_manager.dart';
-import 'screens/home_screen.dart';
-
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  runApp(const FajrApp());
-}
-
-class FajrApp extends StatefulWidget {
-  const FajrApp({super.key});
-  @override
-  State<FajrApp> createState() => _FajrAppState();
-}
-
-class _FajrAppState extends State<FajrApp> {
-  bool _darkMode = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadTheme();
-  }
-
-  Future<void> _loadTheme() async {
-    final dark = await CacheManager.isDarkMode();
-    if (mounted) setState(() => _darkMode = dark);
-  }
-
-  void toggleTheme() async {
-    setState(() => _darkMode = !_darkMode);
-    await CacheManager.setDarkMode(_darkMode);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'فجر السودان',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _darkMode ? ThemeMode.dark : ThemeMode.light,
-      builder: (context, child) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: child!,
-      ),
-      home: HomeScreen(
-        darkMode: _darkMode,
-        onToggleTheme: toggleTheme,
       ),
     );
   }
