@@ -15,7 +15,7 @@ workflows:
         script: |
           mkdir -p assets/images
           if [ -f header.png ]; then cp header.png assets/images/header.png; fi
-          if [ -f app_icon.png ]; then cp app_icon.png app_icon.png; fi
+          if [ -f app_icon1.png ]; then cp app_icon1.png app_icon.png; fi
           cat > flutter_launcher_icons.yaml << 'ICONEOF'
           flutter_launcher_icons:
             android: "launcher_icon"
