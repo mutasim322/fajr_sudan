@@ -228,7 +228,7 @@ class AboutScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.info_outline, color: kBlue),
+                      Icon(Icons.info_outline, color: kBlue),
                       const SizedBox(width: 8),
                       const Text('عن التطبيق', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     ],
@@ -252,7 +252,7 @@ class AboutScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.share, color: kBlue),
+                      Icon(Icons.share, color: kBlue),
                       const SizedBox(width: 8),
                       const Text('تابعنا على', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     ],
