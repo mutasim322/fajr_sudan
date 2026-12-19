@@ -7,7 +7,8 @@ cat > lib/core/constants.dart << 'EOF'
 import 'package:flutter/material.dart';
 
 const Color kRed = Color(0xFFB71C1C);
-const Color kRedDark = Color(0xFF7F0000);
+const Color kBlue = Color(0xFF1565C0);
+const Color kBlueDark = Color(0xFF0D47A1);
 const Color kBackground = Color(0xFFF5F5F5);
 const Color kBackgroundDark = Color(0xFF121212);
 const Color kCardDark = Color(0xFF1E1E1E);
@@ -129,10 +130,10 @@ class AppTheme {
   static ThemeData light = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
-    colorSchemeSeed: kRed,
+    colorSchemeSeed: kBlue,
     scaffoldBackgroundColor: kBackground,
     appBarTheme: const AppBarTheme(
-      backgroundColor: kRed,
+      backgroundColor: kBlue,
       foregroundColor: Colors.white,
       centerTitle: true,
       elevation: 0,
@@ -147,10 +148,10 @@ class AppTheme {
   static ThemeData dark = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
-    colorSchemeSeed: kRed,
+    colorSchemeSeed: kBlue,
     scaffoldBackgroundColor: kBackgroundDark,
     appBarTheme: const AppBarTheme(
-      backgroundColor: kRedDark,
+      backgroundColor: kBlueDark,
       foregroundColor: Colors.white,
       centerTitle: true,
       elevation: 0,
