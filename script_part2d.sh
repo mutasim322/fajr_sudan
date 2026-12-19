@@ -7,6 +7,7 @@ cat > lib/screens/home_screen.dart << 'EOF'
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/constants.dart';
+import '../widgets/ad_banner.dart';
 import '../widgets/post_list.dart';
 import '../widgets/weather_bar.dart';
 import 'about_screen.dart';
@@ -91,6 +92,7 @@ class _MainNewsTab extends StatelessWidget {
       body: Column(
         children: [
           const WeatherBar(),
+          const AdBanner(),
           Expanded(
             child: PostList(tab: kHome),
           ),
@@ -276,7 +278,13 @@ class _SectionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(tab)),
-      body: PostList(tab: tab),
+      body: Column(
+        children: [
+          const WeatherBar(),
+          const AdBanner(),
+          Expanded(child: PostList(tab: tab)),
+        ],
+      ),
     );
   }
 }
