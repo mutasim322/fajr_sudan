@@ -201,7 +201,7 @@ class AboutScreen extends StatelessWidget {
                     child: Image.asset(
                       'assets/images/header.png',
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(Icons.newspaper, size: 60, color: kBlue),
+                      errorBuilder: (_, __, ___) => Icon(Icons.newspaper, size: 60, color: kBlue),
                     ),
                   ),
                 ),
