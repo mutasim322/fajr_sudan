@@ -25,8 +25,12 @@ workflows:
           ICONEOF
       - name: Generate part 1
         script: bash script_part1.sh
-      - name: Generate part 2
-        script: bash script_part2.sh
+      - name: Generate part 2a
+        script: bash script_part2a.sh
+      - name: Generate part 2b
+        script: bash script_part2b.sh
+      - name: Generate part 2c
+        script: bash script_part2c.sh
       - name: Get Flutter packages
         script: |
           flutter pub add flutter_launcher_icons:^0.14.4 --dev
