@@ -4,7 +4,6 @@ set -e
 mkdir -p lib/widgets lib/screens
 
 cat > lib/widgets/weather_bar.dart << 'EOF'
-import 'dart:math' show min;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../core/constants.dart';
@@ -45,8 +44,8 @@ class _WeatherBarState extends State<WeatherBar> {
     final cardColor = isDark ? Colors.white.withValues(alpha: 0.12) : const Color(0xFFF0F4F8);
 
     return Container(
-      height: 76,
       width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: bgColor,
         boxShadow: [
@@ -58,46 +57,55 @@ class _WeatherBarState extends State<WeatherBar> {
         ],
       ),
       child: _data == null
-          ? Center(
-              child: _failed
-                  ? InkWell(
-                      onTap: () {
-                        setState(() => _failed = false);
-                        _load();
-                      },
-                      child: Text('تعذّر تحميل الطقس - اضغط للمحاولة', style: TextStyle(color: textColor)),
-                    )
-                  : SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: kBlue),
-                    ),
+          ? SizedBox(
+              height: 70,
+              child: Center(
+                child: _failed
+                    ? InkWell(
+                        onTap: () {
+                          setState(() => _failed = false);
+                          _load();
+                        },
+                        child: Text('تعذّر تحميل الطقس - اضغط للمحاولة', style: TextStyle(color: textColor)),
+                      )
+                    : CircularProgressIndicator(strokeWidth: 2, color: kBlue),
+              ),
             )
-          : ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              itemCount: min(_data!.length, kCities.length),
-              itemBuilder: (c, i) {
-                final cur = _data![i]['current'];
-                final t = cur is Map ? (cur['temperature_2m'] as num?)?.round() : null;
-                final code = cur is Map ? (cur['weather_code'] as num?)?.toInt() : null;
-                return Container(
-                  width: 88,
-                  margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: cardColor,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(kCities[i].name, style: TextStyle(color: textColor, fontWeight: FontWeight.bold, fontSize: 13)),
-                      const SizedBox(height: 2),
-                      Text('${weatherIcon(code)} ${t ?? '--'}°', style: TextStyle(color: textColor, fontSize: 16)),
-                    ],
-                  ),
-                ).animate().fadeIn(delay: (i * 50).ms, duration: 400.ms).slideX(begin: 0.3, end: 0);
-              },
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: List.generate(
+                3,
+                (i) {
+                  if (i >= _data!.length || i >= kCities.length) return const SizedBox();
+                  final cur = _data![i]['current'];
+                  final t = cur is Map ? (cur['temperature_2m'] as num?)?.round() : null;
+                  final code = cur is Map ? (cur['weather_code'] as num?)?.toInt() : null;
+                  return Expanded(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: cardColor,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            kCities[i].name,
+                            style: TextStyle(color: textColor, fontWeight: FontWeight.bold, fontSize: 13),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${weatherIcon(code)} ${t ?? '--'}°',
+                            style: TextStyle(color: textColor, fontSize: 16),
+                          ),
+                        ],
+                      ),
+                    ).animate().fadeIn(delay: (i * 80).ms, duration: 400.ms),
+                  );
+                },
+              ),
             ),
     );
   }
