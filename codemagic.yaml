@@ -8,6 +8,8 @@ workflows:
     scripts:
       - name: Create Flutter project
         script: flutter create --org com.fajrsudan --project-name fajr_sudan .
+      - name: Remove default main
+        script: rm -f lib/main.dart
       - name: Add internet permission
         script: |
           perl -i -pe 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
@@ -30,6 +32,10 @@ workflows:
         script: bash script_part2a.sh
       - name: Generate part 2b
         script: bash script_part2b.sh
+      - name: Generate part 2c
+        script: bash script_part2c.sh
+      - name: Generate part 2d
+        script: bash script_part2d.sh
       - name: Get Flutter packages
         script: |
           flutter pub add flutter_launcher_icons:^0.14.4 --dev
