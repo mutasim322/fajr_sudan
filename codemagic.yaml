@@ -49,7 +49,7 @@ workflows:
           perl -pi -e 's/kRed\.withValues\(alpha: 0\.9\)/kBlue.withValues(alpha: 0.9)/g' lib/screens/home_screen.dart
       - name: Fix video fit
         script: |
-          perl -pi -e 's/BoxFit\.cover/BoxFit.contain/g' lib/screens/splash_screen.dart
+          perl -pi -e 's/BoxFit\.cover/BoxFit\.contain/g' lib/screens/splash_screen.dart
       - name: Get Flutter packages
         script: |
           flutter pub add flutter_launcher_icons:^0.14.4 --dev
