@@ -126,6 +126,7 @@ class _PostListState extends State<PostList> with AutomaticKeepAliveClientMixin 
 
     final List<Widget> listWidgets = [];
     int i = 0;
+
     while (i < _items.length) {
       if (i == 0) {
         final featured = _items.take(3).toList();
@@ -170,18 +171,7 @@ class _PostListState extends State<PostList> with AutomaticKeepAliveClientMixin 
         );
         i = featured.length;
       } else {
-        final bigPost = _items[i];
-        listWidgets.add(
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: FeaturedCard(
-              post: bigPost,
-              heroTag: 'big_${widget.tab}_${bigPost.id}',
-            ),
-          ),
-        );
-        i++;
-        for (int j = 0; j < 2 && i < _items.length; j++, i++) {
+        for (int j = 0; j < 3 && i < _items.length; j++, i++) {
           final p = _items[i];
           listWidgets.add(
             Column(
@@ -195,6 +185,19 @@ class _PostListState extends State<PostList> with AutomaticKeepAliveClientMixin 
               ],
             ),
           );
+        }
+        if (i < _items.length) {
+          final bigPost = _items[i];
+          listWidgets.add(
+            Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 12),
+              child: FeaturedCard(
+                post: bigPost,
+                heroTag: 'big_${widget.tab}_${bigPost.id}',
+              ),
+            ),
+          );
+          i++;
         }
       }
     }
