@@ -13,9 +13,10 @@ workflows:
           perl -i -pe 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
       - name: Setup assets and icon
         script: |
-          mkdir -p assets/images
+          mkdir -p assets/images assets/videos
           if [ -f header.png ]; then cp header.png assets/images/header.png; fi
           if [ -f app_icon1.png ]; then cp app_icon1.png app_icon.png; fi
+          if [ -f intro.mp4 ]; then cp intro.mp4 assets/videos/intro.mp4; fi
           cat > flutter_launcher_icons.yaml << 'ICONEOF'
           flutter_launcher_icons:
             android: "launcher_icon"
@@ -29,10 +30,6 @@ workflows:
         script: bash script_part2a.sh
       - name: Generate part 2b
         script: bash script_part2b.sh
-      - name: Generate part 2c
-        script: bash script_part2c.sh
-      - name: Generate part 2d
-        script: bash script_part2d.sh
       - name: Get Flutter packages
         script: |
           flutter pub add flutter_launcher_icons:^0.14.4 --dev
