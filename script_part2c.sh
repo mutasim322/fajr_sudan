@@ -191,7 +191,7 @@ class AboutScreen extends StatelessWidget {
                     color: Colors.white,
                     boxShadow: [
                       BoxShadow(
-                        color: kRed.withValues(alpha: 0.3),
+                        color: kBlue.withValues(alpha: 0.3),
                         blurRadius: 16,
                         offset: const Offset(0, 4),
                       ),
@@ -201,14 +201,14 @@ class AboutScreen extends StatelessWidget {
                     child: Image.asset(
                       'assets/images/header.png',
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(Icons.newspaper, size: 60, color: kRed),
+                      errorBuilder: (_, __, ___) => const Icon(Icons.newspaper, size: 60, color: kBlue),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
                 const Text(
                   'فجر السودان',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: kRed),
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: kBlue),
                 ),
                 const SizedBox(height: 6),
                 const Text(
@@ -228,7 +228,7 @@ class AboutScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.info_outline, color: kRed),
+                      const Icon(Icons.info_outline, color: kBlue),
                       const SizedBox(width: 8),
                       const Text('عن التطبيق', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     ],
@@ -252,7 +252,7 @@ class AboutScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.share, color: kRed),
+                      const Icon(Icons.share, color: kBlue),
                       const SizedBox(width: 8),
                       const Text('تابعنا على', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     ],
