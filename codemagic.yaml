@@ -23,6 +23,7 @@ workflows:
           if [ -f app_icon1.png ]; then cp app_icon1.png app_icon.png; fi
           if [ -f intro.mp4 ]; then cp intro.mp4 assets/videos/intro.mp4; fi
           if [ -f about_design.png ]; then cp about_design.png assets/images/about_design.png; fi
+          if [ -f ad.mp4 ]; then cp ad.mp4 assets/videos/ad.mp4; fi
           cat > flutter_launcher_icons.yaml << 'ICONEOF'
           flutter_launcher_icons:
             android: "launcher_icon"
