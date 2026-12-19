@@ -13,12 +13,16 @@ workflows:
       - name: Add internet permission
         script: |
           perl -i -pe 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
+      - name: Add queries for url_launcher
+        script: |
+          perl -0777 -pi -e 's/<application/<queries>\n        <intent>\n            <action android:name="android.intent.action.VIEW" \/>\n            <data android:scheme="https" \/>\n        <\/intent>\n    <\/queries>\n    <application/' android/app/src/main/AndroidManifest.xml
       - name: Setup assets and icon
         script: |
           mkdir -p assets/images assets/videos
           if [ -f header.png ]; then cp header.png assets/images/header.png; fi
           if [ -f app_icon1.png ]; then cp app_icon1.png app_icon.png; fi
           if [ -f intro.mp4 ]; then cp intro.mp4 assets/videos/intro.mp4; fi
+          if [ -f about_design.png ]; then cp about_design.png assets/images/about_design.png; fi
           cat > flutter_launcher_icons.yaml << 'ICONEOF'
           flutter_launcher_icons:
             android: "launcher_icon"
@@ -39,6 +43,13 @@ workflows:
       - name: Fix all kBlue references
         script: |
           find lib -name "*.dart" -exec perl -pi -e 's/kBlue/const Color(0xFF1565C0)/g' {} \;
+      - name: Fix theme colors
+        script: |
+          perl -pi -e 's/kRed/kBlue/g' lib/core/theme.dart
+          perl -pi -e 's/kRed\.withValues\(alpha: 0\.9\)/kBlue.withValues(alpha: 0.9)/g' lib/screens/home_screen.dart
+      - name: Fix video fit
+        script: |
+          perl -pi -e 's/BoxFit\.cover/BoxFit.contain/g' lib/screens/splash_screen.dart
       - name: Get Flutter packages
         script: |
           flutter pub add flutter_launcher_icons:^0.14.4 --dev
