@@ -127,9 +127,7 @@ EOF
 
 cat > lib/screens/about_screen.dart << 'EOF'
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../core/constants.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -141,34 +139,14 @@ class AboutScreen extends StatelessWidget {
     }
   }
 
-  Widget _socialButton({
-    required IconData icon,
-    required Color color,
-    required String name,
-    required String url,
-  }) {
-    return InkWell(
-      onTap: () => _launch(url),
-      borderRadius: BorderRadius.circular(16),
+  Widget _invisibleTap(double width, double height, VoidCallback onTap) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
       child: Container(
-        width: 100,
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 30),
-            const SizedBox(height: 6),
-            Text(
-              name,
-              style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 13),
-            ),
-          ],
-        ),
+        width: width,
+        height: height,
+        color: Colors.transparent,
       ),
     );
   }
@@ -177,137 +155,60 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('حول التطبيق')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Center(
-            child: Column(
-              children: [
-                Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: kBlue.withValues(alpha: 0.3),
-                        blurRadius: 16,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: ClipOval(
-                    child: Image.asset(
-                      'assets/images/header.png',
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Icon(Icons.newspaper, size: 60, color: kBlue),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final w = constraints.maxWidth;
+          final h = w * (1600 / 900);
+          return SingleChildScrollView(
+            child: SizedBox(
+              width: w,
+              height: h,
+              child: Stack(
+                children: [
+                  Image.asset(
+                    'assets/images/about_design.png',
+                    width: w,
+                    height: h,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Center(
+                      child: Icon(Icons.newspaper, size: 80, color: Colors.blue.shade700),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'فجر السودان',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: kBlue),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Fajr Sudan News',
-                  style: TextStyle(fontSize: 14, color: Colors.grey),
-                ),
-              ],
-            ),
-          ).animate().fadeIn(duration: 500.ms).slideY(begin: 0.1, end: 0),
-          const SizedBox(height: 30),
-          Card(
-            elevation: 2,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.info_outline, color: kBlue),
-                      const SizedBox(width: 8),
-                      const Text('عن التطبيق', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    ],
+                  Positioned(
+                    left: w * 0.78,
+                    bottom: h * 0.22,
+                    child: _invisibleTap(w * 0.14, h * 0.09, () => _launch('https://wa.me/249000000000')),
                   ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'يقدّم هذا التطبيق الرسمي لموقع فجر السودان خدمة إخبارية موثوقة وشاملة، تغطي آخر المستجدات السياسية والاقتصادية والاجتماعية في السودان والعالم. يتيح للمستخدمين متابعة الأخبار لحظة بلحظة، مع واجهة سهلة وسريعة، والوصول إلى المحتوى من مصادر دقيقة وموثوقة.',
-                    style: TextStyle(fontSize: 15, height: 1.8),
+                  Positioned(
+                    left: w * 0.60,
+                    bottom: h * 0.22,
+                    child: _invisibleTap(w * 0.14, h * 0.09, () => _launch('https://facebook.com/fajrsudannews')),
+                  ),
+                  Positioned(
+                    left: w * 0.42,
+                    bottom: h * 0.22,
+                    child: _invisibleTap(w * 0.14, h * 0.09, () => _launch('https://twitter.com/fajrsudannews')),
+                  ),
+                  Positioned(
+                    left: w * 0.24,
+                    bottom: h * 0.22,
+                    child: _invisibleTap(w * 0.14, h * 0.09, () => _launch('https://tiktok.com/@fajrsudannews')),
+                  ),
+                  Positioned(
+                    left: w * 0.06,
+                    bottom: h * 0.22,
+                    child: _invisibleTap(w * 0.14, h * 0.09, () => _launch('https://instagram.com/fajrsudannews')),
+                  ),
+                  Positioned(
+                    left: w * 0.82,
+                    bottom: h * 0.13,
+                    child: _invisibleTap(w * 0.14, h * 0.06, () => _launch('https://youtube.com/@fajrsudannews')),
                   ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 20),
-          Card(
-            elevation: 2,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.share, color: kBlue),
-                      const SizedBox(width: 8),
-                      const Text('تابعنا على', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      _socialButton(
-                        icon: Icons.chat,
-                        color: const Color(0xFF25D366),
-                        name: 'واتساب',
-                        url: 'https://wa.me/249000000000',
-                      ),
-                      _socialButton(
-                        icon: Icons.facebook,
-                        color: const Color(0xFF1877F2),
-                        name: 'فيسبوك',
-                        url: 'https://facebook.com/fajrsudannews',
-                      ),
-                      _socialButton(
-                        icon: Icons.close,
-                        color: const Color(0xFF000000),
-                        name: 'إكس (X)',
-                        url: 'https://twitter.com/fajrsudannews',
-                      ),
-                      _socialButton(
-                        icon: Icons.music_note,
-                        color: const Color(0xFF000000),
-                        name: 'تيك توك',
-                        url: 'https://tiktok.com/@fajrsudannews',
-                      ),
-                      _socialButton(
-                        icon: Icons.camera_alt,
-                        color: const Color(0xFFE1306C),
-                        name: 'إنستغرام',
-                        url: 'https://instagram.com/fajrsudannews',
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          const Center(
-            child: Text(
-              'الإصدار 1.0.0',
-              style: TextStyle(fontSize: 13, color: Colors.grey),
-            ),
-          ),
-          const SizedBox(height: 20),
-        ],
+          );
+        },
       ),
     );
   }
@@ -395,7 +296,7 @@ class _SplashScreenState extends State<SplashScreen> {
         child: _ready
             ? SizedBox.expand(
                 child: FittedBox(
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                   child: SizedBox(
                     width: _controller.value.size.width,
                     height: _controller.value.size.height,
