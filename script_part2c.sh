@@ -366,22 +366,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _MainNewsTab extends StatefulWidget {
+class _MainNewsTab extends StatelessWidget {
   final bool darkMode;
   final VoidCallback onToggleTheme;
   const _MainNewsTab({required this.darkMode, required this.onToggleTheme});
-  @override
-  State<_MainNewsTab> createState() => _MainNewsTabState();
-}
-
-class _MainNewsTabState extends State<_MainNewsTab> with SingleTickerProviderStateMixin {
-  late final TabController _tc = TabController(length: kTabs.length, vsync: this);
-
-  @override
-  void dispose() {
-    _tc.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -405,41 +393,16 @@ class _MainNewsTabState extends State<_MainNewsTab> with SingleTickerProviderSta
         ),
         actions: [
           IconButton(
-            icon: Icon(widget.darkMode ? Icons.light_mode : Icons.dark_mode),
-            onPressed: widget.onToggleTheme,
+            icon: Icon(darkMode ? Icons.light_mode : Icons.dark_mode),
+            onPressed: onToggleTheme,
           ),
         ],
       ),
       body: Column(
         children: [
           const WeatherBar(),
-          Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).scaffoldBackgroundColor,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: TabBar(
-              controller: _tc,
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              labelColor: kRed,
-              unselectedLabelColor: Colors.grey,
-              indicatorColor: kRed,
-              labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-              tabs: kTabs.map((t) => Tab(text: t)).toList(),
-            ),
-          ),
           Expanded(
-            child: TabBarView(
-              controller: _tc,
-              children: kTabs.map((t) => PostList(tab: t)).toList(),
-            ),
+            child: PostList(tab: kHome),
           ),
         ],
       ),
