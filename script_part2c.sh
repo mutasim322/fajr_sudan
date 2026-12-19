@@ -206,7 +206,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'فجر السودان',
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: kBlue),
                 ),
