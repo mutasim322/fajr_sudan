@@ -3,6 +3,102 @@ set -e
 
 mkdir -p lib/screens
 
+cat > lib/screens/splash_screen.dart << 'EOF'
+import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
+import '../core/constants.dart';
+import 'home_screen.dart';
+
+class SplashScreen extends StatefulWidget {
+  final bool darkMode;
+  final VoidCallback onToggleTheme;
+  const SplashScreen({
+    super.key,
+    required this.darkMode,
+    required this.onToggleTheme,
+  });
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  late VideoPlayerController _controller;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initVideo();
+  }
+
+  Future<void> _initVideo() async {
+    _controller = VideoPlayerController.asset('assets/videos/intro.mp4');
+    try {
+      await _controller.initialize();
+      await _controller.setVolume(0);
+      await _controller.play();
+      if (mounted) setState(() => _ready = true);
+
+      Future.delayed(const Duration(seconds: 4), () {
+        if (mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => HomeScreen(
+                darkMode: widget.darkMode,
+                onToggleTheme: widget.onToggleTheme,
+              ),
+            ),
+          );
+        }
+      });
+    } catch (_) {
+      Future.delayed(const Duration(seconds: 2), () {
+        if (mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => HomeScreen(
+                darkMode: widget.darkMode,
+                onToggleTheme: widget.onToggleTheme,
+              ),
+            ),
+          );
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Center(
+        child: _ready
+            ? SizedBox.expand(
+                child: FittedBox(
+                  fit: BoxFit.cover,
+                  child: SizedBox(
+                    width: _controller.value.size.width,
+                    height: _controller.value.size.height,
+                    child: VideoPlayer(_controller),
+                  ),
+                ),
+              )
+            : const CircularProgressIndicator(color: kBlue),
+      ),
+    );
+  }
+}
+EOF
+
 cat > lib/screens/home_screen.dart << 'EOF'
 import 'package:flutter/material.dart';
 import '../core/constants.dart';
@@ -42,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIndex: _currentIndex,
         onDestinationSelected: (i) => setState(() => _currentIndex = i),
         backgroundColor: Theme.of(context).cardColor,
-        indicatorColor: kRed.withValues(alpha: 0.15),
+        indicatorColor: kBlue.withValues(alpha: 0.15),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'الرئيسية'),
           NavigationDestination(icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view), label: 'الأقسام'),
@@ -68,7 +164,7 @@ class _MainNewsTab extends StatelessWidget {
           background: Image.asset(
             'assets/images/header.png',
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: kRed),
+            errorBuilder: (_, __, ___) => Container(color: kBlue),
           ),
         ),
         title: const Text(
@@ -113,7 +209,7 @@ class _SectionsTab extends StatelessWidget {
           return Card(
             margin: const EdgeInsets.only(bottom: 10),
             child: ListTile(
-              leading: const Icon(Icons.folder, color: kRed),
+              leading: const Icon(Icons.folder, color: kBlue),
               title: Text(tab, style: const TextStyle(fontWeight: FontWeight.bold)),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () {
@@ -147,7 +243,7 @@ cat > lib/main.dart << 'EOF'
 import 'package:flutter/material.dart';
 import 'core/theme.dart';
 import 'data/cache/cache_manager.dart';
-import 'screens/home_screen.dart';
+import 'screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -191,7 +287,7 @@ class _FajrAppState extends State<FajrApp> {
         textDirection: TextDirection.rtl,
         child: child!,
       ),
-      home: HomeScreen(
+      home: SplashScreen(
         darkMode: _darkMode,
         onToggleTheme: toggleTheme,
       ),
